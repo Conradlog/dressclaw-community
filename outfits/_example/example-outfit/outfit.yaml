@@ -1,0 +1,38 @@
+# Example community outfit — shows the minimum structure.
+# Copy this folder to outfits/<your-github-handle>/<outfit-name>/ as a starting point.
+
+name: example-outfit
+version: 0.1.0
+author: _example
+description: Minimal template showing how to structure a community outfit.
+license: MIT
+category: experimental
+channels:
+  - telegram
+
+# Env vars required at wear-time. Users pass them via --env KEY=VALUE.
+env:
+  - name: TELEGRAM_CHAT_ID
+    description: Target Telegram chat for briefings (negative integer for groups).
+    required: true
+
+# Scheduled jobs registered via `openclaw cron add` when the outfit is worn.
+crons:
+  - name: example-daily-ping
+    cron: "0 9 * * *"
+    session: isolated
+    announce: true
+    channel: telegram
+    to: ${TELEGRAM_CHAT_ID}
+    message: |
+      Morning! This is the example outfit reminding you that it works.
+
+# Optional Lobster workflows — each file in ./flows/ is deployed to OpenClaw's workspace.
+flows: []
+
+# OpenClaw skill allowlist additions (merged with user defaults).
+skills:
+  alsoAllow: []
+
+# Optional model override.
+model: null

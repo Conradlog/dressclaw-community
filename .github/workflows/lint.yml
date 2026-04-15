@@ -1,0 +1,42 @@
+name: Lint changed outfits
+
+on:
+  pull_request:
+    paths:
+      - 'outfits/**'
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install DressClaw
+        run: npm install -g dressclaw
+
+      - name: Detect changed outfit folders
+        id: changed
+        run: |
+          CHANGED=$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- 'outfits/**' \
+            | awk -F/ 'NF>=3 {print "outfits/"$2"/"$3}' \
+            | sort -u)
+          echo "outfits<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGED" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Lint each changed outfit
+        if: steps.changed.outputs.outfits != ''
+        run: |
+          echo "${{ steps.changed.outputs.outfits }}" | while read outfit; do
+            if [ -d "$outfit" ]; then
+              echo "::group::Linting $outfit"
+              dressclaw lint "$outfit"
+              echo "::endgroup::"
+            fi
+          done
